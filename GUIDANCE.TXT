@@ -1,0 +1,5 @@
+QCLSRC    BUILD     CLLE      BUILD CLLE 
+QMAKSRC   BUILD     TXT       BUILD Makefile 
+QCLSRC    TEST_TLS  CLLE      Diagnostico per connessioni sicure 
+QCMDSRC   TEST_TLS  CMD       Diagnostico per connessioni sicure (CMD)
+QCLSRC    GSK_DECO  CLLE      Decodifica errori GSK 

@@ -1,0 +1,232 @@
+PGM        PARM(&HOST_B &PORTA)
+DCL        VAR(&HOST_B)     TYPE(*CHAR) LEN(49) 
+DCL        VAR(&PORTA)      TYPE(*UINT) LEN(2)
+DCL        VAR(&DOMAIN)     TYPE(*INT)  LEN(4) VALUE(2)
+DCL        VAR(&TYPE)       TYPE(*INT)  LEN(4) VALUE(1)
+DCL        VAR(&TERZO)      TYPE(*INT)  LEN(4) VALUE(0)
+DCL        VAR(&SD)         TYPE(*INT)  LEN(4) VALUE(0)
+DCL        VAR(&MSGDTA)     TYPE(*CHAR) LEN(128)
+DCL        VAR(&EC)         TYPE(*INT)  LEN(4) VALUE(999)
+DCL        VAR(&NL)         TYPE(*CHAR) LEN(1) VALUE(X'00')
+DCL        VAR(&X15)        TYPE(*CHAR) LEN(1) VALUE(X'15')
+DCL        VAR(&GSK_HANDLE) TYPE(*PTR)                 ADDRESS(*NULL) 
+DCL        VAR(&MEANS)      TYPE(*CHAR) LEN(60)
+DCL        VAR(&KEYRING)    TYPE(*CHAR) LEN(8) VALUE('*SYSTEM')
+DCL        VAR(&GSK_KEYRNG) TYPE(*INT)  LEN(4) VALUE( 201)  /* GSK_KEYRING_FILE */
+DCL        VAR(&ZERO)       TYPE(*INT)  LEN(4) VALUE(0)
+DCL        VAR(&GSK_ESNCRI) TYPE(*INT)  LEN(4) VALUE(231)   /* GSK_SSL_EXTN_SERVERNAME_CRITICAL_REQUEST */
+DCL        VAR(&HOST_N)     TYPE(*CHAR) LEN(50) 
+DCL        VAR(&SIZE)       TYPE(*INT)  LEN( 4) 
+DCL        VAR(&GSK_SESTYP) TYPE(*INT)  LEN(4) VALUE( 402)  /* GSK_SESSION_TYPE */
+DCL        VAR(&GSK_CLIENT) TYPE(*INT)  LEN(4) VALUE( 507)  /* GSK_CLIENT_SESSION */
+DCL        VAR(&IP_ADDRESS) TYPE(*UINT) LEN(4)
+DCL        VAR(&ADDR_NONE)  TYPE(*UINT) LEN(4) VALUE(4294967295)
+DCL        VAR(&HOSTENT_P)  TYPE(*PTR)                 ADDRESS(*NULL) 
+DCL        VAR(&HOSTENT)    TYPE(*CHAR) LEN(64) STG(*BASED) BASPTR(&HOSTENT_P) 
+DCL        VAR(&H5_ADDRLST) TYPE(*PTR) STG(*DEFINED) DEFVAR(&HOSTENT 49)   
+DCL        VAR(&LIST_P)     TYPE(*PTR)                 ADDRESS(*NULL) 
+DCL        VAR(&FIRST_PTR)  TYPE(*PTR) STG(*BASED) BASPTR(&LIST_P) 
+DCL        VAR(&HOST_P)     TYPE(*PTR)                 ADDRESS(*NULL) 
+DCL        VAR(&FIRST_ADDR) TYPE(*UINT) LEN(4) STG(*BASED) BASPTR(&HOST_P) 
+DCL        VAR(&SOCKADDR)   TYPE(*CHAR) LEN(16) VALUE(X'04020000000000000000000000000000')
+DCL        VAR(&S3_PORT)    TYPE(*UINT) LEN(2) STG(*DEFINED) DEFVAR(&SOCKADDR 3)  
+DCL        VAR(&S4_ADDRESS) TYPE(*UINT) LEN(4) STG(*DEFINED) DEFVAR(&SOCKADDR 5)   
+DCL        VAR(&GSK_HANDL2) TYPE(*PTR)                 ADDRESS(*NULL) 
+DCL        VAR(&GSK_HSTOUT) TYPE(*INT)  LEN(4) VALUE(6998)
+DCL        VAR(&GSK_FD)     TYPE(*INT)  LEN(4) VALUE(300)
+DCL        VAR(&GSKPARTNER) TYPE(*INT)  LEN(4) VALUE(700)
+DCL        VAR(&ELEM_PTR)   TYPE(*PTR)
+DCL        VAR(&ELEM_CNT)   TYPE(*INT)  LEN(4)
+DCL        VAR(&CUR_PTR)    TYPE(*PTR)
+DCL        VAR(&I)          TYPE(*INT)  LEN(4)
+DCL        VAR(&CERT_ELEM)  TYPE(*CHAR) LEN(48)  STG(*BASED)   BASPTR(&CUR_PTR)
+DCL        VAR(&DATA_ID)    TYPE(*INT)  LEN(4)   STG(*DEFINED) DEFVAR(&CERT_ELEM  1)
+DCL        VAR(&DATA_PTR)   TYPE(*PTR)           STG(*DEFINED) DEFVAR(&CERT_ELEM 17)
+DCL        VAR(&DATA_LEN)   TYPE(*INT)  LEN(4)   STG(*DEFINED) DEFVAR(&CERT_ELEM 33)
+DCL        VAR(&DATA_WRK)   TYPE(*PTR)  
+DCL        VAR(&DATA_VAL)   TYPE(*CHAR) LEN(256) STG(*BASED)   BASPTR(&DATA_WRK)
+DCL        VAR(&CERT_DER)   TYPE(*INT)  LEN(4) VALUE(600)
+DCL        VAR(&CERT_SUBJ)  TYPE(*INT)  LEN(4) VALUE(616) 
+DCL        VAR(&CERT_ISSR)  TYPE(*INT)  LEN(4) VALUE(656) 
+DCL        VAR(&CERT_FROM)  TYPE(*INT)  LEN(4) VALUE(662) 
+DCL        VAR(&CERT_TO)    TYPE(*INT)  LEN(4) VALUE(663) 
+DCL        VAR(&CERT_AIALO) TYPE(*INT)  LEN(4) VALUE(688)
+DCL        VAR(&XLATE_LEN)  TYPE(*DEC)  LEN(5 0)
+DCL        VAR(&XLATE_BUF)  TYPE(*CHAR) LEN(256)
+DCL        VAR(&YEAR)       TYPE(*CHAR) LEN(4)    STG(*DEFINED) DEFVAR(&XLATE_BUF  1)
+DCL        VAR(&MONTH)      TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF  5)
+DCL        VAR(&DAY)        TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF  7)
+DCL        VAR(&HOUR)       TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF  9)
+DCL        VAR(&MINUTE)     TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF 11)
+DCL        VAR(&SECOND)     TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF 13)
+DCL        VAR(&XLATE_TBL)  TYPE(*CHAR) LEN(10) VALUE('QEBCDIC')
+DCL        VAR(&XLATE_LIB)  TYPE(*CHAR) LEN(10) VALUE('QSYS')
+/* predispone un socket per effettuare una successiva connessione          */
+/* riferimento QSYSINC.SYS(SOCKET)                                         */
+/* https://www.ibm.com/docs/it/i/7.5.0?topic=programming-how-sockets-work  */
+CALLPRC PRC('socket') PARM((&DOMAIN *BYVAL) (&TYPE *BYVAL) (&TERZO *BYVAL)) RTNVAL(&SD)
+IF COND(&SD *LT 0) THEN(DO)
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API socket() failed with ' *CAT %CHAR(&SD))
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+/* https://www.ibm.com/docs/en/i/7.4.0?topic=g-get-handle-ssl-environment-gsk-environment-open */
+CALLPRC PRC('gsk_environment_open')     PARM((&GSK_HANDLE *BYREF) ) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_environment_open() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CHGVAR    VAR(&KEYRING)    VALUE(&KEYRING *TCAT &NL) 
+CALLPRC PRC('gsk_attribute_set_buffer') PARM((&GSK_HANDLE *BYVAL) +
+            (&GSK_KEYRNG *BYVAL) (&KEYRING *BYREF) (&ZERO *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_attribute_set_buffer() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CHGVAR    VAR(&HOST_N) VALUE(&HOST_B *TCAT &NL) 
+CALLPRC PRC('strlen') PARM((&HOST_N *BYREF)) RTNVAL(&SIZE) 
+CALLPRC PRC('gsk_attribute_set_buffer') PARM((&GSK_HANDLE *BYVAL) +
+            (&GSK_ESNCRI *BYVAL) (&HOST_N *BYREF) (&SIZE *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_attribute_set_buffer() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_attribute_set_enum')   PARM((&GSK_HANDLE *BYVAL) +
+            (&GSK_SESTYP *BYVAL) (&GSK_CLIENT *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_attribute_set_enum() failed with ' *CAT &MEANS)
+    SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_environment_init')     PARM((&GSK_HANDLE *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_environment_init() failed with ' *CAT &MEANS)
+    SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('inet_addr')                  PARM((&HOST_N *BYREF)) RTNVAL(&IP_ADDRESS)
+IF COND(&IP_ADDRESS *EQ &ADDR_NONE) THEN(DO)
+  CALLPRC PRC('gethostbyname')            PARM((&HOST_N *BYREF)) RTNVAL(&HOSTENT_P)
+  IF COND(&HOSTENT_P *EQ *NULL) THEN(DO)
+    CHGVAR VAR(&MSGDTA) +
+      VALUE('API gethostbyname() failed' *CAT &X15 *CAT &NL)
+    SNDPGMMSG MSG(&MSGDTA) 
+    GOTO CMDLBL(EXIT)
+  ENDDO
+  ELSE CMD(DO)
+    CHGVAR VAR(&LIST_P) VALUE(&H5_ADDRLST)
+    CHGVAR VAR(&HOST_P) VALUE(&FIRST_PTR)
+    CHGVAR VAR(&IP_ADDRESS) VALUE(&FIRST_ADDR)
+  ENDDO
+ENDDO
+CHGVAR VAR(&S3_PORT)    VALUE(&PORTA)
+CHGVAR VAR(&S4_ADDRESS) VALUE(&IP_ADDRESS)
+CHGVAR VAR(&SIZE)    VALUE(%SIZE(&SOCKADDR)) 
+CALLPRC PRC('connect')  PARM((&SD *BYVAL) (&SOCKADDR *BYREF) (&SIZE *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *EQ -1) THEN(DO)
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API connect() failed' *CAT &X15 *CAT &NL)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_secure_soc_open') PARM((&GSK_HANDLE *BYVAL) (&GSK_HANDL2 *BYREF)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_secure_soc_open() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CHGVAR    VAR(&SIZE)    VALUE(30) 
+CALLPRC PRC('gsk_attribute_set_numeric_value') PARM((&GSK_HANDL2 *BYVAL) +
+            (&GSK_HSTOUT *BYVAL) (&SIZE *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_attribute_set_numeric_value() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_attribute_set_numeric_value') PARM((&GSK_HANDL2 *BYVAL) +
+            (&GSK_FD *BYVAL) (&SD *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_attribute_set_numeric_value() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_secure_soc_init') PARM((&GSK_HANDL2 *BYVAL)) RTNVAL(&EC)
+IF COND(&EC *NE 0) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_secure_soc_init() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+CALLPRC PRC('gsk_attribute_get_cert_info') PARM((&GSK_HANDL2 *BYVAL) +
+             (&GSKPARTNER *BYVAL) (&ELEM_PTR *BYREF) (&ELEM_CNT *BYREF)) +
+             RTNVAL(&EC)
+IF COND(&EC *NE 0 *OR &ELEM_CNT *LT 1) THEN(DO)
+  CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
+  CHGVAR VAR(&MSGDTA) +
+    VALUE('API gsk_secure_soc_init() failed with ' *CAT &MEANS)
+  SNDPGMMSG MSG(&MSGDTA) 
+  GOTO CMDLBL(EXIT)
+ENDDO
+ELSE CMD(DO)
+  CHGVAR     VAR(&CUR_PTR) VALUE(&ELEM_PTR)
+  CHGVAR     VAR(&I) VALUE(1)
+  DOWHILE    COND(&I *LE &ELEM_CNT)
+    CHGVAR VAR(&DATA_WRK) VALUE(&DATA_PTR)
+/*  SNDPGMMSG MSG('Tag' *BCAT %CHAR(&DATA_ID))  */
+    IF COND((&DATA_ID *EQ &CERT_SUBJ) *OR +
+            (&DATA_ID *EQ &CERT_ISSR) *OR +
+            (&DATA_ID *EQ &CERT_FROM) *OR +
+            (&DATA_ID *EQ &CERT_TO)   *OR +
+            (&DATA_ID *EQ &CERT_AIALO)) THEN(DO)
+         CHGVAR     VAR(&XLATE_BUF) VALUE(' ')
+         IF         COND(&DATA_LEN *GT 256) THEN(CHGVAR VAR(&XLATE_LEN) VALUE(256))
+         ELSE       CMD(CHGVAR VAR(&XLATE_LEN) VALUE(&DATA_LEN))
+         CHGVAR     VAR(&XLATE_BUF) VALUE(%SST(&DATA_VAL 1 &XLATE_LEN))
+         CALL       PGM(QSYS/QDCXLATE) PARM(&XLATE_LEN &XLATE_BUF +
+                      &XLATE_TBL &XLATE_LIB)
+         IF         COND(&DATA_ID *EQ &CERT_SUBJ) THEN( +
+                      SNDPGMMSG MSG('Subject   :' *BCAT %TRIM(&XLATE_BUF)))
+         IF         COND(&DATA_ID *EQ &CERT_ISSR) THEN( +
+                      SNDPGMMSG MSG('Issuer    :' *BCAT %TRIM(&XLATE_BUF)))
+         IF         COND(&DATA_ID *EQ &CERT_FROM) THEN( +
+                      SNDPGMMSG MSG('Valid From:' *BCAT +
+                        &YEAR *CAT '/' *CAT &MONTH  *CAT '/' *CAT &DAY *CAT ' ' *CAT  +
+                        &HOUR *CAT ':' *CAT &MINUTE *CAT ':' *CAT &SECOND))
+         IF         COND(&DATA_ID *EQ &CERT_TO)   THEN( +
+                      SNDPGMMSG MSG('Valid To  :' *BCAT +
+                        &YEAR *CAT '/' *CAT &MONTH  *CAT '/' *CAT &DAY *CAT ' ' *CAT  +
+                        &HOUR *CAT ':' *CAT &MINUTE *CAT ':' *CAT &SECOND))
+         IF         COND(&DATA_ID *EQ &CERT_AIALO) THEN( +
+                      SNDPGMMSG MSG('AIA Locat :' *BCAT %TRIM(&XLATE_BUF)))
+    ENDDO        
+    CHGVAR VAR(%OFS(&CUR_PTR)) VALUE(%OFS(&CUR_PTR) + 48)
+    CHGVAR VAR(&I) VALUE(&I + 1)
+  ENDDO
+ENDDO
+CALLPRC    PRC('gsk_secure_soc_close') PARM((&GSK_HANDL2 *BYREF)) RTNVAL(&EC)
+CALLPRC    PRC('close') PARM((&SD *BYVAL)) RTNVAL(&EC)
+CALLPRC    PRC('gsk_environment_close') PARM((&GSK_HANDLE *BYREF)) RTNVAL(&EC)
+EXIT: ENDPGM
+
+
