@@ -61,9 +61,6 @@ DCL        VAR(&MINUTE)     TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BU
 DCL        VAR(&SECOND)     TYPE(*CHAR) LEN(2)    STG(*DEFINED) DEFVAR(&XLATE_BUF 13)
 DCL        VAR(&XLATE_TBL)  TYPE(*CHAR) LEN(10) VALUE('QEBCDIC')
 DCL        VAR(&XLATE_LIB)  TYPE(*CHAR) LEN(10) VALUE('QSYS')
-/* predispone un socket per effettuare una successiva connessione          */
-/* riferimento QSYSINC.SYS(SOCKET)                                         */
-/* https://www.ibm.com/docs/it/i/7.5.0?topic=programming-how-sockets-work  */
 CALLPRC PRC('socket') PARM((&DOMAIN *BYVAL) (&TYPE *BYVAL) (&TERZO *BYVAL)) RTNVAL(&SD)
 IF COND(&SD *LT 0) THEN(DO)
   CHGVAR VAR(&MSGDTA) +
@@ -71,7 +68,6 @@ IF COND(&SD *LT 0) THEN(DO)
   SNDPGMMSG MSG(&MSGDTA) 
   GOTO CMDLBL(EXIT)
 ENDDO
-/* https://www.ibm.com/docs/en/i/7.4.0?topic=g-get-handle-ssl-environment-gsk-environment-open */
 CALLPRC PRC('gsk_environment_open')     PARM((&GSK_HANDLE *BYREF) ) RTNVAL(&EC)
 IF COND(&EC *NE 0) THEN(DO)
   CALLPRC PRC('GSK_DECO') PARM((&EC *BYREF) (&MEANS *BYREF))
@@ -193,7 +189,6 @@ ELSE CMD(DO)
   CHGVAR     VAR(&I) VALUE(1)
   DOWHILE    COND(&I *LE &ELEM_CNT)
     CHGVAR VAR(&DATA_WRK) VALUE(&DATA_PTR)
-/*  SNDPGMMSG MSG('Tag' *BCAT %CHAR(&DATA_ID))  */
     IF COND((&DATA_ID *EQ &CERT_SUBJ) *OR +
             (&DATA_ID *EQ &CERT_ISSR) *OR +
             (&DATA_ID *EQ &CERT_FROM) *OR +
