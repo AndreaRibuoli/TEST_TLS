@@ -1,3 +1,13 @@
+<style>
+  @media print {
+    @page {
+      size: landscape;
+    }
+  }
+  pre, code {
+  font-size: 10px;
+  line-height: 1.4;
+</style>
 # TEST_TLS
 Utility testing DCM configuration for secure communication using GSK APIs and ILE CL 
 
